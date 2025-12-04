@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notification Details{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="mb-4">Notification #{{ notification.id }}</h1>
+            
+            <div class="card">
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">ID:</dt>
+                        <dd class="col-sm-9">{{ notification.id }}</dd>
+                        
+                        <dt class="col-sm-3">To User:</dt>
+                        <dd class="col-sm-9">{{ notification.destinataire.email }}</dd>
+                        
+                        <dt class="col-sm-3">Type:</dt>
+                        <dd class="col-sm-9">{{ notification.type ?? 'General' }}</dd>
+                        
+                        <dt class="col-sm-3">Date Created:</dt>
+                        <dd class="col-sm-9">{{ notification.dateCreated ? notification.dateCreated|date('Y-m-d H:i:s') : 'N/A' }}</dd>
+                        
+                        <dt class="col-sm-3">Status:</dt>
+                        <dd class="col-sm-9">
+                            {% if notification.isRead %}
+                                <span class="badge bg-success">Read</span>
+                            {% else %}
+                                <span class="badge bg-warning">Unread</span>
+                            {% endif %}
+                        </dd>
+                        
+                        <dt class="col-sm-3">Message:</dt>
+                        <dd class="col-sm-9">
+                            <p class="card-text">{{ notification.message }}</p>
+                        </dd>
+                    </dl>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ path('app_notification_edit', {'id': notification.id}) }}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{{ path('app_notification_index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

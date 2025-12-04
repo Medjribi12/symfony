@@ -1,0 +1,1365 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rapport d'Accident{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="header-section">
+                <h1>
+                    <i class="fas fa-file-alt"></i> Rapport d'Accident
+                </h1>
+                <p class="subtitle">
+                    <i class="fas fa-clipboard-list"></i> Constat Automobile
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Info -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="alert" role="alert">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h5 class="mb-2">
+                            <i class="fas fa-info-circle"></i> Instructions
+                        </h5>
+                        <p class="mb-0">Remplissez les détails de l'accident. Les informations sur le conducteur et le véhicule sont optionnelles si inconnues.</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <small style="color: #666;">Statut:</small><br>
+                        <span class="badge bg-warning text-dark" style="font-size: 0.9rem;">{{ constat.status.value }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accident Information FIRST -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-danger">
+                <div class="card-header">
+                    <i class="fas fa-exclamation-triangle"></i> Informations sur l'Accident (Obligatoire)
+                </div>
+                <div class="card-body">
+                    <form id="accidentForm" class="needs-validation" novalidate>
+                        <div class="section-title">
+                            <i class="fas fa-calendar-alt"></i> Détails de l'Incident
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="accident_date" class="form-label">
+                                    <i class="fas fa-calendar"></i> Date <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" class="form-control" id="accident_date" name="accident[date]" required>
+                                <div class="invalid-feedback">La date est obligatoire</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="accident_time" class="form-label">
+                                    <i class="fas fa-clock"></i> Heure <span class="text-danger">*</span>
+                                </label>
+                                <input type="time" class="form-control" id="accident_time" name="accident[time]" required>
+                                <div class="invalid-feedback">L'heure est obligatoire</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="accident_location" class="form-label">
+                                    <i class="fas fa-map-marker-alt"></i> Lieu <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="accident_location" name="accident[location]" placeholder="Adresse, intersection, etc." required>
+                                <div class="invalid-feedback">Le lieu est obligatoire</div>
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top: 25px;">
+                            <i class="fas fa-pen"></i> Description
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="accident_description" class="form-label">
+                                    <i class="fas fa-align-left"></i> Description de l'Accident <span class="text-danger">*</span>
+                                </label>
+                                <textarea class="form-control" id="accident_description" name="accident[description]" rows="4" placeholder="Décrivez ce qui s'est passé..." required></textarea>
+                                <div class="invalid-feedback">La description est obligatoire</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="accident_witnesses" class="form-label">
+                                    <i class="fas fa-users"></i> Témoins
+                                </label>
+                                <textarea class="form-control" id="accident_witnesses" name="accident[witnesses]" rows="2" placeholder="Noms et coordonnées des témoins (si applicable)"></textarea>
+                                <small class="form-text">Informations optionnelles</small>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="accident_report" class="form-label">
+                                    <i class="fas fa-file-contract"></i> Rapport Policier
+                                </label>
+                                <textarea class="form-control" id="accident_report" name="accident[report]" rows="3" placeholder="Référence du rapport policier (si applicable)"></textarea>
+                                <small class="form-text">Informations optionnelles</small>
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top: 25px;">
+                            <i class="fas fa-camera"></i> Photographies
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="accident_images" class="form-label">
+                                    <i class="fas fa-images"></i> Télécharger les Photos de l'Accident
+                                </label>
+                                <div style="position: relative;">
+                                    <input type="file" class="form-control" id="accident_images" name="accident[images]" multiple accept="image/*" style="padding-right: 40px;">
+                                </div>
+                                <small class="form-text">Sélectionnez plusieurs images. Formats: JPG, PNG, GIF. Taille max: 5MB par image</small>
+                                <div id="image_preview" class="mt-3"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Driver 1 & Driver 2 Form - SIDE BY SIDE -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="drivers-row">
+                <!-- Driver 1 Form -->
+                <div class="col-lg-6">
+                    <div class="card border-primary">
+                <div class="card-header">
+                    <i class="fas fa-user-tie"></i> Conducteur 1 (Optionnel)
+                </div>
+                <div class="card-body" id="driver1_section">
+                    <form id="driver1Form" class="needs-validation" novalidate>
+                        <div class="section-title">
+                            <i class="fas fa-address-card"></i> Informations du Conducteur
+                        </div>
+
+                        <!-- Option 1: Select from existing drivers -->
+                        <div class="row mb-4">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_select" class="form-label">
+                                    <i class="fas fa-list"></i> Sélectionner un Conducteur Existant
+                                </label>
+                                <select class="form-select" id="driver1_select" onchange="loadDriver1Data()">
+                                    <option value="">-- Ou entrez manuellement ci-dessous --</option>
+                                    {% for driver in drivers %}
+                                        <option value="{{ driver.id }}" data-nom="{{ driver.nom }}" data-prenom="{{ driver.prenom }}" data-cin="{{ driver.cin }}" data-email="{{ driver.email }}">
+                                            {{ driver.nom }} {{ driver.prenom }} ({{ driver.cin }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="border-top: 2px dashed #e0e0e0; padding-top: 20px; margin-bottom: 20px;">
+                            <p style="color: #666; font-size: 0.9rem; margin: 0;">
+                                <i class="fas fa-pen"></i> <strong>Ou saisissez manuellement:</strong>
+                            </p>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_nom" class="form-label">
+                                    <i class="fas fa-user"></i> Nom de Famille
+                                </label>
+                                <input type="text" class="form-control" id="driver1_nom" name="driver1[nom]" placeholder="Dupont">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_prenom" class="form-label">
+                                    <i class="fas fa-user"></i> Prénom
+                                </label>
+                                <input type="text" class="form-control" id="driver1_prenom" name="driver1[prenom]" placeholder="Jean">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_cin" class="form-label">
+                                    <i class="fas fa-id-card"></i> Numéro d'ID National (CIN)
+                                </label>
+                                <input type="text" class="form-control" id="driver1_cin" name="driver1[cin]" placeholder="AB123456">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_email" class="form-label">
+                                    <i class="fas fa-envelope"></i> Email
+                                </label>
+                                <input type="email" class="form-control" id="driver1_email" name="driver1[email]" placeholder="jean@example.com">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_assurance" class="form-label">
+                                    <i class="fas fa-shield-alt"></i> Assurance
+                                </label>
+                                <input type="text" class="form-control" id="driver1_assurance" name="driver1[assurance]" placeholder="Compagnie d'assurance et numéro">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_visitAssuranceStart" class="form-label">
+                                    <i class="fas fa-calendar"></i> Attestation Valable du
+                                </label>
+                                <input type="date" class="form-control" id="driver1_visitAssuranceStart" name="driver1[visitAssuranceStart]">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_visitAssuranceEnd" class="form-label">
+                                    <i class="fas fa-calendar"></i> au
+                                </label>
+                                <input type="date" class="form-control" id="driver1_visitAssuranceEnd" name="driver1[visitAssuranceEnd]">
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top: 30px; margin-bottom: 20px;">
+                            <i class="fas fa-car"></i> Informations du Véhicule 1
+                        </div>
+
+                        <!-- Vehicle 1 Selector -->
+                        <div class="row mb-4">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_vehicle_select" class="form-label">
+                                    <i class="fas fa-list"></i> Sélectionner un Véhicule Existant
+                                </label>
+                                <select class="form-select" id="driver1_vehicle_select" onchange="loadDriver1VehicleData()">
+                                    <option value="">-- Ou entrez manuellement ci-dessous --</option>
+                                    {% for vehicle in vehicles %}
+                                        <option value="{{ vehicle.id }}" data-marque="{{ vehicle.marque }}" data-modele="{{ vehicle.modele }}" data-couleur="{{ vehicle.couleur }}" data-immatriculation="{{ vehicle.immatriculation }}" data-numeroMoteur="{{ vehicle.numeroMoteur }}" data-numeroChassis="{{ vehicle.numeroChassis }}">
+                                            {{ vehicle.marque }} {{ vehicle.modele }} - {{ vehicle.immatriculation }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="border-top: 2px dashed #e0e0e0; padding-top: 20px; margin-bottom: 20px;">
+                            <p style="color: #666; font-size: 0.9rem; margin: 0;">
+                                <i class="fas fa-pen"></i> <strong>Ou saisissez manuellement:</strong>
+                            </p>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_marque" class="form-label">
+                                    <i class="fas fa-industry"></i> Marque
+                                </label>
+                                <input type="text" class="form-control" id="driver1_marque" name="driver1_vehicle[marque]" placeholder="Toyota">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_modele" class="form-label">
+                                    <i class="fas fa-cube"></i> Modèle
+                                </label>
+                                <input type="text" class="form-control" id="driver1_modele" name="driver1_vehicle[modele]" placeholder="Corolla">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_couleur" class="form-label">
+                                    <i class="fas fa-palette"></i> Couleur
+                                </label>
+                                <input type="text" class="form-control" id="driver1_couleur" name="driver1_vehicle[couleur]" placeholder="Bleu">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_immatriculation" class="form-label">
+                                    <i class="fas fa-tag"></i> Plaque d'Immatriculation
+                                </label>
+                                <input type="text" class="form-control" id="driver1_immatriculation" name="driver1_vehicle[immatriculation]" placeholder="123-ABC-456">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_numeroMoteur" class="form-label">
+                                    <i class="fas fa-cog"></i> Numéro de Moteur
+                                </label>
+                                <input type="text" class="form-control" id="driver1_numeroMoteur" name="driver1_vehicle[numeroMoteur]">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_numeroChassis" class="form-label">
+                                    <i class="fas fa-sitemap"></i> Numéro de Châssis
+                                </label>
+                                <input type="text" class="form-control" id="driver1_numeroChassis" name="driver1_vehicle[numeroChassis]">
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top: 25px; margin-bottom: 20px; font-size: 16px;">
+                            <i class="fas fa-shield-alt"></i> Assurance du Véhicule 1
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_vehicleAssurerName" class="form-label">
+                                    <i class="fas fa-building"></i> Véhicule Assuré par
+                                </label>
+                                <input type="text" class="form-control" id="driver1_vehicleAssurerName" name="driver1_vehicle[vehicleAssurerName]" placeholder="Société d'assurance">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="driver1_policyNumber" class="form-label">
+                                    <i class="fas fa-file-contract"></i> Police N°
+                                </label>
+                                <input type="text" class="form-control" id="driver1_policyNumber" name="driver1_vehicle[policyNumber]" placeholder="Numéro de police">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driver1_insuranceAgency" class="form-label">
+                                    <i class="fas fa-map-marker-alt"></i> Agence
+                                </label>
+                                <input type="text" class="form-control" id="driver1_insuranceAgency" name="driver1_vehicle[insuranceAgency]" placeholder="Agence d'assurance">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_attestationValidDate" class="form-label">
+                                    <i class="fas fa-calendar"></i> Attestation Valable jusqu'au
+                                </label>
+                                <input type="date" class="form-control" id="driver1_attestationValidDate" name="driver1_vehicle[attestationValidDate]">
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top: 25px; margin-bottom: 20px; font-size: 16px;">
+                            <i class="fas fa-car"></i> Informations Techniques du Véhicule 1
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="driver1_vehicleType" class="form-label">
+                                    <i class="fas fa-list"></i> Type de Véhicule
+                                </label>
+                                <input type="text" class="form-control" id="driver1_vehicleType" name="driver1_vehicle[vehicleType]" placeholder="Voiture, SUV, Camion...">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driver1_numberOfSeats" class="form-label">
+                                    <i class="fas fa-chair"></i> Nombre de Places
+                                </label>
+                                <input type="number" class="form-control" id="driver1_numberOfSeats" name="driver1_vehicle[numberOfSeats]" placeholder="5">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="driver1_totalMass" class="form-label">
+                                    <i class="fas fa-weight"></i> Masse Totale (kg)
+                                </label>
+                                <input type="text" class="form-control" id="driver1_totalMass" name="driver1_vehicle[totalMass]" placeholder="1500">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driver1_maxMass" class="form-label">
+                                    <i class="fas fa-weight"></i> Masse Maximale (kg)
+                                </label>
+                                <input type="text" class="form-control" id="driver1_maxMass" name="driver1_vehicle[maxMass]" placeholder="1800">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="driver1_enginePower" class="form-label">
+                                    <i class="fas fa-bolt"></i> Puissance du Moteur (CV)
+                                </label>
+                                <input type="text" class="form-control" id="driver1_enginePower" name="driver1_vehicle[enginePower]" placeholder="120">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driver1_registrationDate" class="form-label">
+                                    <i class="fas fa-calendar"></i> Date d'Immatriculation
+                                </label>
+                                <input type="date" class="form-control" id="driver1_registrationDate" name="driver1_vehicle[registrationDate]">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_technicalCheckDate" class="form-label">
+                                    <i class="fas fa-check-circle"></i> Date du Contrôle Technique
+                                </label>
+                                <input type="date" class="form-control" id="driver1_technicalCheckDate" name="driver1_vehicle[technicalCheckDate]">
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top: 30px; margin-bottom: 20px;">
+                            <i class="fas fa-exclamation-circle"></i> Circonstances de l'Accident
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver1_circumstances" class="form-label">
+                                    <i class="fas fa-list"></i> Circonstances (Conducteur 1)
+                                </label>
+                                <select class="form-select" id="driver1_circumstances" name="driver1[circumstances]">
+                                    <option value="">-- Sélectionnez une circonstance --</option>
+                                    <option value="en_stationnement">1. En stationnement</option>
+                                    <option value="quittant_stationnement">2. Quittant un stationnement</option>
+                                    <option value="prenant_stationnement">3. Prenant un stationnement</option>
+                                    <option value="sortant_parking">4. Sortant d'un parking, d'un lieu privé, d'un chemin de terre</option>
+                                    <option value="engagee_parking">5. S'engageait dans un parking, un lieu privé, un chemin de terre</option>
+                                    <option value="arret_circulation">6. Arrêt de circulation</option>
+                                    <option value="frottement_file">7. Frottement sans changement de file</option>
+                                    <option value="heurtant_arriere">8. Heurtant à l'arrière, en roulant dans le même sens et sur une même file</option>
+                                    <option value="roulant_sens">9. Roulant dans le même sens et sur une file différente</option>
+                                    <option value="changement_file">10. Changement de file</option>
+                                    <option value="doublant">11. Doublant</option>
+                                    <option value="virait_droite">12. Virait à droite</option>
+                                    <option value="virait_gauche">13. Virait à gauche</option>
+                                    <option value="reculant">14. Reculant</option>
+                                    <option value="empetar_chaussee">15. Empiétant sur la partie de chaussée réservée à la circulation en sens inverse</option>
+                                    <option value="circulant_inverse">16. Circulant en sens inverse (venait de droite dans un carrefour)</option>
+                                    <option value="sans_priorite">17. N'avait pas observé le signal de priorité</option>
+                                </select>
+                                <small class="form-text">Sélectionnez la circonstance correspondant au conducteur 1</small>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Driver 2 Form -->
+        <div class="col-lg-6">
+            <div class="card border-success">
+                <div class="card-header">
+                    <i class="fas fa-user-tie"></i> Conducteur 2 (Optionnel)
+                </div>
+                <div class="card-body" id="driver2_section">
+                    <form id="driver2Form" class="needs-validation" novalidate>
+                        <div class="section-title">
+                            <i class="fas fa-address-card"></i> Informations du Conducteur
+                        </div>
+
+                        <!-- Option 1: Select from existing drivers -->
+                        <div class="row mb-4">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_select" class="form-label">
+                                    <i class="fas fa-list"></i> Sélectionner un Conducteur Existant
+                                </label>
+                                <select class="form-select" id="driver2_select" onchange="loadDriver2Data()">
+                                    <option value="">-- Ou entrez manuellement ci-dessous --</option>
+                                    {% for driver in drivers %}
+                                        <option value="{{ driver.id }}" data-nom="{{ driver.nom }}" data-prenom="{{ driver.prenom }}" data-cin="{{ driver.cin }}" data-email="{{ driver.email }}">
+                                            {{ driver.nom }} {{ driver.prenom }} ({{ driver.cin }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="border-top: 2px dashed #e0e0e0; padding-top: 20px; margin-bottom: 20px;">
+                            <p style="color: #666; font-size: 0.9rem; margin: 0;">
+                                <i class="fas fa-pen"></i> <strong>Ou saisissez manuellement:</strong>
+                            </p>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_nom" class="form-label">
+                                    <i class="fas fa-user"></i> Nom de Famille
+                                </label>
+                                <input type="text" class="form-control" id="driver2_nom" name="driver2[nom]" placeholder="Martin">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_prenom" class="form-label">
+                                    <i class="fas fa-user"></i> Prénom
+                                </label>
+                                <input type="text" class="form-control" id="driver2_prenom" name="driver2[prenom]" placeholder="Marie">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_cin" class="form-label">
+                                    <i class="fas fa-id-card"></i> Numéro d'ID National (CIN)
+                                </label>
+                                <input type="text" class="form-control" id="driver2_cin" name="driver2[cin]" placeholder="CD654321">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_email" class="form-label">
+                                    <i class="fas fa-envelope"></i> Email
+                                </label>
+                                <input type="email" class="form-control" id="driver2_email" name="driver2[email]" placeholder="marie@example.com">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_assurance" class="form-label">
+                                    <i class="fas fa-shield-alt"></i> Assurance
+                                </label>
+                                <input type="text" class="form-control" id="driver2_assurance" name="driver2[assurance]" placeholder="Compagnie d'assurance et numéro">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_visitAssuranceStart" class="form-label">
+                                    <i class="fas fa-calendar"></i> Attestation Valable du
+                                </label>
+                                <input type="date" class="form-control" id="driver2_visitAssuranceStart" name="driver2[visitAssuranceStart]">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_visitAssuranceEnd" class="form-label">
+                                    <i class="fas fa-calendar"></i> au
+                                </label>
+                                <input type="date" class="form-control" id="driver2_visitAssuranceEnd" name="driver2[visitAssuranceEnd]">
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top: 30px; margin-bottom: 20px;">
+                            <i class="fas fa-car"></i> Informations du Véhicule 2
+                        </div>
+
+                        <!-- Vehicle 2 Selector -->
+                        <div class="row mb-4">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_vehicle_select" class="form-label">
+                                    <i class="fas fa-list"></i> Sélectionner un Véhicule Existant
+                                </label>
+                                <select class="form-select" id="driver2_vehicle_select" onchange="loadDriver2VehicleData()">
+                                    <option value="">-- Ou entrez manuellement ci-dessous --</option>
+                                    {% for vehicle in vehicles %}
+                                        <option value="{{ vehicle.id }}" data-marque="{{ vehicle.marque }}" data-modele="{{ vehicle.modele }}" data-couleur="{{ vehicle.couleur }}" data-immatriculation="{{ vehicle.immatriculation }}" data-numeroMoteur="{{ vehicle.numeroMoteur }}" data-numeroChassis="{{ vehicle.numeroChassis }}">
+                                            {{ vehicle.marque }} {{ vehicle.modele }} - {{ vehicle.immatriculation }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="border-top: 2px dashed #e0e0e0; padding-top: 20px; margin-bottom: 20px;">
+                            <p style="color: #666; font-size: 0.9rem; margin: 0;">
+                                <i class="fas fa-pen"></i> <strong>Ou saisissez manuellement:</strong>
+                            </p>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_marque" class="form-label">
+                                    <i class="fas fa-industry"></i> Marque
+                                </label>
+                                <input type="text" class="form-control" id="driver2_marque" name="driver2_vehicle[marque]" placeholder="Peugeot">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_modele" class="form-label">
+                                    <i class="fas fa-cube"></i> Modèle
+                                </label>
+                                <input type="text" class="form-control" id="driver2_modele" name="driver2_vehicle[modele]" placeholder="208">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_couleur" class="form-label">
+                                    <i class="fas fa-palette"></i> Couleur
+                                </label>
+                                <input type="text" class="form-control" id="driver2_couleur" name="driver2_vehicle[couleur]" placeholder="Rouge">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_immatriculation" class="form-label">
+                                    <i class="fas fa-tag"></i> Plaque d'Immatriculation
+                                </label>
+                                <input type="text" class="form-control" id="driver2_immatriculation" name="driver2_vehicle[immatriculation]" placeholder="789-XYZ-456">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_numeroMoteur" class="form-label">
+                                    <i class="fas fa-cog"></i> Numéro de Moteur
+                                </label>
+                                <input type="text" class="form-control" id="driver2_numeroMoteur" name="driver2_vehicle[numeroMoteur]">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_numeroChassis" class="form-label">
+                                    <i class="fas fa-sitemap"></i> Numéro de Châssis
+                                </label>
+                                <input type="text" class="form-control" id="driver2_numeroChassis" name="driver2_vehicle[numeroChassis]">
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top: 25px; margin-bottom: 20px; font-size: 16px;">
+                            <i class="fas fa-shield-alt"></i> Assurance du Véhicule 2
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_vehicleAssurerName" class="form-label">
+                                    <i class="fas fa-building"></i> Véhicule Assuré par
+                                </label>
+                                <input type="text" class="form-control" id="driver2_vehicleAssurerName" name="driver2_vehicle[vehicleAssurerName]" placeholder="Société d'assurance">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="driver2_policyNumber" class="form-label">
+                                    <i class="fas fa-file-contract"></i> Police N°
+                                </label>
+                                <input type="text" class="form-control" id="driver2_policyNumber" name="driver2_vehicle[policyNumber]" placeholder="Numéro de police">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driver2_insuranceAgency" class="form-label">
+                                    <i class="fas fa-map-marker-alt"></i> Agence
+                                </label>
+                                <input type="text" class="form-control" id="driver2_insuranceAgency" name="driver2_vehicle[insuranceAgency]" placeholder="Agence d'assurance">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_attestationValidDate" class="form-label">
+                                    <i class="fas fa-calendar"></i> Attestation Valable jusqu'au
+                                </label>
+                                <input type="date" class="form-control" id="driver2_attestationValidDate" name="driver2_vehicle[attestationValidDate]">
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top: 25px; margin-bottom: 20px; font-size: 16px;">
+                            <i class="fas fa-car"></i> Informations Techniques du Véhicule 2
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="driver2_vehicleType" class="form-label">
+                                    <i class="fas fa-list"></i> Type de Véhicule
+                                </label>
+                                <input type="text" class="form-control" id="driver2_vehicleType" name="driver2_vehicle[vehicleType]" placeholder="Voiture, SUV, Camion...">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driver2_numberOfSeats" class="form-label">
+                                    <i class="fas fa-chair"></i> Nombre de Places
+                                </label>
+                                <input type="number" class="form-control" id="driver2_numberOfSeats" name="driver2_vehicle[numberOfSeats]" placeholder="5">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="driver2_totalMass" class="form-label">
+                                    <i class="fas fa-weight"></i> Masse Totale (kg)
+                                </label>
+                                <input type="text" class="form-control" id="driver2_totalMass" name="driver2_vehicle[totalMass]" placeholder="1500">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driver2_maxMass" class="form-label">
+                                    <i class="fas fa-weight"></i> Masse Maximale (kg)
+                                </label>
+                                <input type="text" class="form-control" id="driver2_maxMass" name="driver2_vehicle[maxMass]" placeholder="1800">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="driver2_enginePower" class="form-label">
+                                    <i class="fas fa-bolt"></i> Puissance du Moteur (CV)
+                                </label>
+                                <input type="text" class="form-control" id="driver2_enginePower" name="driver2_vehicle[enginePower]" placeholder="120">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="driver2_registrationDate" class="form-label">
+                                    <i class="fas fa-calendar"></i> Date d'Immatriculation
+                                </label>
+                                <input type="date" class="form-control" id="driver2_registrationDate" name="driver2_vehicle[registrationDate]">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_technicalCheckDate" class="form-label">
+                                    <i class="fas fa-check-circle"></i> Date du Contrôle Technique
+                                </label>
+                                <input type="date" class="form-control" id="driver2_technicalCheckDate" name="driver2_vehicle[technicalCheckDate]">
+                            </div>
+                        </div>
+
+                        <div class="section-title" style="margin-top: 30px; margin-bottom: 20px;">
+                            <i class="fas fa-exclamation-circle"></i> Circonstances de l'Accident
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="driver2_circumstances" class="form-label">
+                                    <i class="fas fa-list"></i> Circonstances (Conducteur 2)
+                                </label>
+                                <select class="form-select" id="driver2_circumstances" name="driver2[circumstances]">
+                                    <option value="">-- Sélectionnez une circonstance --</option>
+                                    <option value="en_stationnement">1. En stationnement</option>
+                                    <option value="quittant_stationnement">2. Quittant un stationnement</option>
+                                    <option value="prenant_stationnement">3. Prenant un stationnement</option>
+                                    <option value="sortant_parking">4. Sortant d'un parking, d'un lieu privé, d'un chemin de terre</option>
+                                    <option value="engagee_parking">5. S'engageait dans un parking, un lieu privé, un chemin de terre</option>
+                                    <option value="arret_circulation">6. Arrêt de circulation</option>
+                                    <option value="frottement_file">7. Frottement sans changement de file</option>
+                                    <option value="heurtant_arriere">8. Heurtant à l'arrière, en roulant dans le même sens et sur une même file</option>
+                                    <option value="roulant_sens">9. Roulant dans le même sens et sur une file différente</option>
+                                    <option value="changement_file">10. Changement de file</option>
+                                    <option value="doublant">11. Doublant</option>
+                                    <option value="virait_droite">12. Virait à droite</option>
+                                    <option value="virait_gauche">13. Virait à gauche</option>
+                                    <option value="reculant">14. Reculant</option>
+                                    <option value="empetar_chaussee">15. Empiétant sur la partie de chaussée réservée à la circulation en sens inverse</option>
+                                    <option value="circulant_inverse">16. Circulant en sens inverse (venait de droite dans un carrefour)</option>
+                                    <option value="sans_priorite">17. N'avait pas observé le signal de priorité</option>
+                                </select>
+                                <small class="form-text">Sélectionnez la circonstance correspondant au conducteur 2</small>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary btn-lg" onclick="submitForm()">
+                    <i class="fas fa-paper-plane"></i> Soumettre le Rapport
+                </button>
+                <a href="{{ path('app_constat_index') }}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-times-circle"></i> Annuler
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Handle image preview
+document.getElementById('accident_images').addEventListener('change', function(e) {
+    const preview = document.getElementById('image_preview');
+    preview.innerHTML = '';
+    
+    Array.from(this.files).forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const img = document.createElement('img');
+            img.src = event.target.result;
+            img.style.maxWidth = '150px';
+            img.style.margin = '5px';
+            img.style.borderRadius = '5px';
+            img.style.border = '2px solid #ddd';
+            preview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    });
+});
+
+// Load driver 1 data from dropdown
+function loadDriver1Data() {
+    const select = document.getElementById('driver1_select');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        document.getElementById('driver1_nom').value = option.getAttribute('data-nom') || '';
+        document.getElementById('driver1_prenom').value = option.getAttribute('data-prenom') || '';
+        document.getElementById('driver1_cin').value = option.getAttribute('data-cin') || '';
+        document.getElementById('driver1_email').value = option.getAttribute('data-email') || '';
+    } else {
+        document.getElementById('driver1_nom').value = '';
+        document.getElementById('driver1_prenom').value = '';
+        document.getElementById('driver1_cin').value = '';
+        document.getElementById('driver1_email').value = '';
+    }
+}
+
+// Load vehicle 1 data from dropdown
+function loadDriver1VehicleData() {
+    const select = document.getElementById('driver1_vehicle_select');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        document.getElementById('driver1_marque').value = option.getAttribute('data-marque') || '';
+        document.getElementById('driver1_modele').value = option.getAttribute('data-modele') || '';
+        document.getElementById('driver1_couleur').value = option.getAttribute('data-couleur') || '';
+        document.getElementById('driver1_immatriculation').value = option.getAttribute('data-immatriculation') || '';
+        document.getElementById('driver1_numeroMoteur').value = option.getAttribute('data-numeroMoteur') || '';
+        document.getElementById('driver1_numeroChassis').value = option.getAttribute('data-numeroChassis') || '';
+    } else {
+        document.getElementById('driver1_marque').value = '';
+        document.getElementById('driver1_modele').value = '';
+        document.getElementById('driver1_couleur').value = '';
+        document.getElementById('driver1_immatriculation').value = '';
+        document.getElementById('driver1_numeroMoteur').value = '';
+        document.getElementById('driver1_numeroChassis').value = '';
+    }
+}
+
+// Load driver 2 data from dropdown
+function loadDriver2Data() {
+    const select = document.getElementById('driver2_select');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        document.getElementById('driver2_nom').value = option.getAttribute('data-nom') || '';
+        document.getElementById('driver2_prenom').value = option.getAttribute('data-prenom') || '';
+        document.getElementById('driver2_cin').value = option.getAttribute('data-cin') || '';
+        document.getElementById('driver2_email').value = option.getAttribute('data-email') || '';
+    } else {
+        document.getElementById('driver2_nom').value = '';
+        document.getElementById('driver2_prenom').value = '';
+        document.getElementById('driver2_cin').value = '';
+        document.getElementById('driver2_email').value = '';
+    }
+}
+
+// Load vehicle 2 data from dropdown
+function loadDriver2VehicleData() {
+    const select = document.getElementById('driver2_vehicle_select');
+    const option = select.options[select.selectedIndex];
+    
+    if (option.value) {
+        document.getElementById('driver2_marque').value = option.getAttribute('data-marque') || '';
+        document.getElementById('driver2_modele').value = option.getAttribute('data-modele') || '';
+        document.getElementById('driver2_couleur').value = option.getAttribute('data-couleur') || '';
+        document.getElementById('driver2_immatriculation').value = option.getAttribute('data-immatriculation') || '';
+        document.getElementById('driver2_numeroMoteur').value = option.getAttribute('data-numeroMoteur') || '';
+        document.getElementById('driver2_numeroChassis').value = option.getAttribute('data-numeroChassis') || '';
+    } else {
+        document.getElementById('driver2_marque').value = '';
+        document.getElementById('driver2_modele').value = '';
+        document.getElementById('driver2_couleur').value = '';
+        document.getElementById('driver2_immatriculation').value = '';
+        document.getElementById('driver2_numeroMoteur').value = '';
+        document.getElementById('driver2_numeroChassis').value = '';
+    }
+}
+
+function submitForm() {
+    const accidentForm = document.getElementById('accidentForm');
+    
+    // Always validate accident form
+    accidentForm.classList.add('was-validated');
+    
+    if (accidentForm.checkValidity()) {
+        // Collect all data
+        const formData = new FormData();
+        
+        // Accident Info (always required)
+        formData.append('accident[date]', document.getElementById('accident_date').value);
+        formData.append('accident[time]', document.getElementById('accident_time').value);
+        formData.append('accident[location]', document.getElementById('accident_location').value);
+        formData.append('accident[description]', document.getElementById('accident_description').value);
+        formData.append('accident[witnesses]', document.getElementById('accident_witnesses').value);
+        formData.append('accident[report]', document.getElementById('accident_report').value);
+
+        // Add images
+        const imageInput = document.getElementById('accident_images');
+        if (imageInput.files.length > 0) {
+            Array.from(imageInput.files).forEach((file, index) => {
+                formData.append('accident[images][]', file);
+            });
+        }
+
+        // Driver 1 info
+        formData.append('driver1[nom]', document.getElementById('driver1_nom').value);
+        formData.append('driver1[prenom]', document.getElementById('driver1_prenom').value);
+        formData.append('driver1[cin]', document.getElementById('driver1_cin').value);
+        formData.append('driver1[email]', document.getElementById('driver1_email').value);
+        formData.append('driver1[assurance]', document.getElementById('driver1_assurance').value);
+        formData.append('driver1[visitAssuranceStart]', document.getElementById('driver1_visitAssuranceStart').value);
+        formData.append('driver1[visitAssuranceEnd]', document.getElementById('driver1_visitAssuranceEnd').value);
+        
+        formData.append('driver1_vehicle[marque]', document.getElementById('driver1_marque').value);
+        formData.append('driver1_vehicle[modele]', document.getElementById('driver1_modele').value);
+        formData.append('driver1_vehicle[couleur]', document.getElementById('driver1_couleur').value);
+        formData.append('driver1_vehicle[immatriculation]', document.getElementById('driver1_immatriculation').value);
+        formData.append('driver1_vehicle[numeroMoteur]', document.getElementById('driver1_numeroMoteur').value);
+        formData.append('driver1_vehicle[numeroChassis]', document.getElementById('driver1_numeroChassis').value);
+        formData.append('driver1_vehicle[vehicleAssurerName]', document.getElementById('driver1_vehicleAssurerName').value);
+        formData.append('driver1_vehicle[policyNumber]', document.getElementById('driver1_policyNumber').value);
+        formData.append('driver1_vehicle[insuranceAgency]', document.getElementById('driver1_insuranceAgency').value);
+        formData.append('driver1_vehicle[attestationValidDate]', document.getElementById('driver1_attestationValidDate').value);
+        formData.append('driver1_vehicle[vehicleType]', document.getElementById('driver1_vehicleType').value);
+        formData.append('driver1_vehicle[numberOfSeats]', document.getElementById('driver1_numberOfSeats').value);
+        formData.append('driver1_vehicle[totalMass]', document.getElementById('driver1_totalMass').value);
+        formData.append('driver1_vehicle[maxMass]', document.getElementById('driver1_maxMass').value);
+        formData.append('driver1_vehicle[enginePower]', document.getElementById('driver1_enginePower').value);
+        formData.append('driver1_vehicle[registrationDate]', document.getElementById('driver1_registrationDate').value);
+        formData.append('driver1_vehicle[technicalCheckDate]', document.getElementById('driver1_technicalCheckDate').value);
+
+        // Driver 2 info
+        formData.append('driver2[nom]', document.getElementById('driver2_nom').value);
+        formData.append('driver2[prenom]', document.getElementById('driver2_prenom').value);
+        formData.append('driver2[cin]', document.getElementById('driver2_cin').value);
+        formData.append('driver2[email]', document.getElementById('driver2_email').value);
+        formData.append('driver2[assurance]', document.getElementById('driver2_assurance').value);
+        formData.append('driver2[visitAssuranceStart]', document.getElementById('driver2_visitAssuranceStart').value);
+        formData.append('driver2[visitAssuranceEnd]', document.getElementById('driver2_visitAssuranceEnd').value);
+        
+        formData.append('driver2_vehicle[marque]', document.getElementById('driver2_marque').value);
+        formData.append('driver2_vehicle[modele]', document.getElementById('driver2_modele').value);
+        formData.append('driver2_vehicle[couleur]', document.getElementById('driver2_couleur').value);
+        formData.append('driver2_vehicle[immatriculation]', document.getElementById('driver2_immatriculation').value);
+        formData.append('driver2_vehicle[numeroMoteur]', document.getElementById('driver2_numeroMoteur').value);
+        formData.append('driver2_vehicle[numeroChassis]', document.getElementById('driver2_numeroChassis').value);
+        formData.append('driver2_vehicle[vehicleAssurerName]', document.getElementById('driver2_vehicleAssurerName').value);
+        formData.append('driver2_vehicle[policyNumber]', document.getElementById('driver2_policyNumber').value);
+        formData.append('driver2_vehicle[insuranceAgency]', document.getElementById('driver2_insuranceAgency').value);
+        formData.append('driver2_vehicle[attestationValidDate]', document.getElementById('driver2_attestationValidDate').value);
+        formData.append('driver2_vehicle[vehicleType]', document.getElementById('driver2_vehicleType').value);
+        formData.append('driver2_vehicle[numberOfSeats]', document.getElementById('driver2_numberOfSeats').value);
+        formData.append('driver2_vehicle[totalMass]', document.getElementById('driver2_totalMass').value);
+        formData.append('driver2_vehicle[maxMass]', document.getElementById('driver2_maxMass').value);
+        formData.append('driver2_vehicle[enginePower]', document.getElementById('driver2_enginePower').value);
+        formData.append('driver2_vehicle[registrationDate]', document.getElementById('driver2_registrationDate').value);
+        formData.append('driver2_vehicle[technicalCheckDate]', document.getElementById('driver2_technicalCheckDate').value);
+        
+        // Check which drivers have data
+        formData.append('driver1_known', document.getElementById('driver1_nom').value.trim() !== '');
+        formData.append('driver2_known', document.getElementById('driver2_nom').value.trim() !== '');
+
+        // Send to backend via AJAX
+        fetch('{{ path("app_constat_submit") }}', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = '{{ path("app_constat_show", {"id": "PLACEHOLDER"}) }}'.replace('PLACEHOLDER', data.id);
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Une erreur s\'est produite lors de la soumission du formulaire');
+        });
+    }
+}
+</script>
+
+<style>
+    /* General Styling */
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    h1 {
+        font-weight: 700;
+        color: #1a1a1a;
+        font-size: 2.5rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Container */
+    .container {
+        max-width: 100%;
+    }
+
+    /* Drivers Row - Equal Height */
+    .drivers-row {
+        display: flex;
+        gap: 25px;
+        margin-bottom: 30px;
+        justify-content: center;
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .drivers-row .col-lg-6 {
+        flex: 0 1 calc(50% - 12.5px);
+        max-width: calc(50% - 12.5px);
+        display: flex;
+    }
+
+    .drivers-row .card {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .drivers-row .card-body {
+        flex: 1;
+    }
+
+    /* Header Section */
+    .header-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .header-section h1 {
+        margin: 0;
+        color: white;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .header-section .subtitle {
+        font-size: 1rem;
+        opacity: 0.95;
+        margin-top: 10px;
+    }
+
+    /* Card Styling */
+    .card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+
+    .card-header {
+        border-top: 4px solid;
+        padding: 20px;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .card.border-danger .card-header {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        border-top-color: #c92a2a;
+        color: white;
+    }
+
+    .card.border-primary .card-header {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        border-top-color: #0d6efd;
+        color: white;
+    }
+
+    .card.border-success .card-header {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        border-top-color: #198754;
+        color: white;
+    }
+
+    .card-body {
+        padding: 30px;
+    }
+
+    /* Form Labels */
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 0.95rem;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-label .text-danger {
+        font-size: 1.2rem;
+    }
+
+    /* Form Controls */
+    .form-control, 
+    .form-select {
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 12px 15px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+    }
+
+    .form-control:focus, 
+    .form-select:focus {
+        border-color: #667eea;
+        background-color: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: #a0aec0;
+        opacity: 1;
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Validation States */
+    .needs-validation .form-control.is-invalid,
+    .was-validated .form-control:invalid {
+        border-color: #ff6b6b;
+        background-image: none;
+    }
+
+    .needs-validation .form-control.is-valid,
+    .was-validated .form-control:valid {
+        border-color: #43e97b;
+        background-image: none;
+    }
+
+    .invalid-feedback {
+        color: #ff6b6b;
+        font-weight: 500;
+        font-size: 0.85rem;
+        display: block;
+        margin-top: 5px;
+    }
+
+    /* Alert Styling */
+    .alert {
+        border: none;
+        border-radius: 10px;
+        padding: 20px;
+        background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+        border-left: 4px solid #667eea;
+        margin-bottom: 25px;
+    }
+
+    .alert h5 {
+        color: #1a1a1a;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .alert p {
+        color: #555;
+        margin-bottom: 0;
+    }
+
+    .badge {
+        padding: 6px 12px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    /* Buttons */
+    .btn {
+        border: none;
+        border-radius: 8px;
+        padding: 12px 30px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, #a8a8a8 0%, #7a7a7a 100%);
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(168, 168, 168, 0.3);
+        color: white;
+    }
+
+    /* Image Preview */
+    #image_preview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        min-height: 80px;
+        align-content: flex-start;
+    }
+
+    .preview-img {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .preview-img:hover {
+        transform: scale(1.05);
+    }
+
+    .preview-img img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .preview-img .remove-img {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: rgba(255, 107, 107, 0.9);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .preview-img .remove-img:hover {
+        background: rgba(255, 107, 107, 1);
+        transform: scale(1.1);
+    }
+
+    /* Section Headers */
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 1.15rem;
+    }
+
+    .section-title i {
+        color: #667eea;
+    }
+
+    /* Row Spacing */
+    .row {
+        margin-bottom: 0;
+    }
+
+    .mb-3 {
+        margin-bottom: 20px;
+    }
+
+    .mb-4 {
+        margin-bottom: 30px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        h1 {
+            font-size: 1.8rem;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .header-section {
+            padding: 20px;
+        }
+
+        .preview-img img {
+            width: 120px;
+            height: 120px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+        }
+
+        .drivers-row {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .drivers-row .col-lg-6 {
+            width: 100%;
+        }
+    }
+
+    /* Small Text */
+    .form-text {
+        color: #7a8a99;
+        font-size: 0.85rem;
+        margin-top: 6px;
+        display: block;
+    }
+
+    /* Required Fields Info */
+    .required-fields-info {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 12px 15px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        font-size: 0.9rem;
+        color: #856404;
+    }
+
+    /* Icons in labels */
+    .form-label i {
+        color: #667eea;
+        font-size: 0.95rem;
+    }
+</style>
+{% endblock %}

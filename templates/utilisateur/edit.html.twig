@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit User{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <h1 class="mb-4">Edit User #{{ utilisateur.id }}</h1>
+            {{ include('utilisateur/_form.html.twig', {'button_label': 'Update User'}) }}
+            
+            <hr class="my-5">
+            
+            <div class="alert alert-danger" role="alert">
+                <h5>Danger Zone</h5>
+                {{ include('utilisateur/_delete_form.html.twig') }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

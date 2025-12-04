@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Role Details{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="mb-4">Role Details</h1>
+            
+            <div class="card">
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">ID:</dt>
+                        <dd class="col-sm-9">{{ role.id }}</dd>
+                        
+                        <dt class="col-sm-3">Role Type:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge bg-info">{{ role.eRole.value }}</span>
+                        </dd>
+                        
+                        <dt class="col-sm-3">Description:</dt>
+                        <dd class="col-sm-9">{{ role.description ?? 'N/A' }}</dd>
+                        
+                        <dt class="col-sm-3">Users Assigned:</dt>
+                        <dd class="col-sm-9">
+                            {% if role.utilisateurs|length > 0 %}
+                                <span class="badge bg-secondary">{{ role.utilisateurs|length }}</span>
+                                <ul class="list-unstyled mt-2">
+                                    {% for user in role.utilisateurs %}
+                                        <li>{{ user.email }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <span class="badge bg-secondary">0</span>
+                                <p class="text-muted">No users assigned</p>
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ path('app_role_edit', {'id': role.id}) }}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{{ path('app_role_index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

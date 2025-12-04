@@ -1,0 +1,234 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rapports d'Accidents{% endblock %}
+
+{% block body %}
+<style>
+    .constats-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+
+    .constats-header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 600;
+    }
+
+    .constats-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+    }
+
+    .btn-group-header {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead {
+        background: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .table thead th {
+        font-weight: 600;
+        color: #555;
+        padding: 15px;
+        vertical-align: middle;
+        border: none;
+    }
+
+    .table tbody tr {
+        border-bottom: 1px solid #e0e0e0;
+        transition: background-color 0.2s;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .table tbody td {
+        padding: 12px 15px;
+        vertical-align: middle;
+    }
+
+    .constat-row-id {
+        font-weight: 600;
+        color: #667eea;
+    }
+
+    .constat-drivers {
+        font-size: 14px;
+        color: #333;
+    }
+
+    .constat-drivers strong {
+        color: #555;
+    }
+
+    .badge-drivers {
+        font-size: 12px;
+        padding: 4px 8px;
+        margin-left: 5px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 5px;
+    }
+
+    .action-buttons .btn {
+        padding: 5px 8px;
+        font-size: 13px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        background: white;
+        border-radius: 8px;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        color: #ccc;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h5 {
+        color: #666;
+        margin-bottom: 15px;
+    }
+
+    .status-badge {
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+        .constats-header h1 {
+            font-size: 22px;
+        }
+
+        .btn-group-header {
+            flex-direction: column;
+        }
+
+        .table {
+            font-size: 13px;
+        }
+
+        .action-buttons {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="container mt-5">
+    <!-- Header -->
+    <div class="constats-header">
+        <h1><i class="fas fa-file-alt"></i> Rapports d'Accidents</h1>
+        <p>Gestion des constats d'accidents et incidents automobiles</p>
+        <div class="btn-group-header">
+            <a href="{{ path('app_constat_add') }}" class="btn btn-light">
+                <i class="fas fa-file-alt"></i> Nouveau Rapport
+            </a>
+            <a href="{{ path('app_constat_new') }}" class="btn btn-outline-light">
+                <i class="fas fa-plus"></i> Créer un Constat (Formulaire)
+            </a>
+        </div>
+    </div>
+
+    {% if constats is empty %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h5>Aucun rapport trouvé</h5>
+            <p style="color: #999; margin-bottom: 20px;">Commencez par créer un nouveau rapport d'accident.</p>
+            <a href="{{ path('app_constat_add') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Créer un Rapport
+            </a>
+        </div>
+    {% else %}
+        <div class="table-container">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">ID</th>
+                        <th style="width: 22%;">Conducteurs</th>
+                        <th style="width: 15%;">Date</th>
+                        <th style="width: 18%;">Lieu</th>
+                        <th style="width: 10%;">Statut</th>
+                        <th style="width: 8%;">Photos</th>
+                        <th style="width: 19%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for constat in constats %}
+                        <tr>
+                            <td><span class="constat-row-id">#{{ constat.id }}</span></td>
+                            <td>
+                                <div class="constat-drivers">
+                                    <strong>{{ constat.nom }} {{ constat.prenom }}</strong>
+                                    {% if constat.nom2 or constat.prenom2 %}
+                                        <br><span class="badge-drivers bg-info">+1</span> {{ constat.nom2 }} {{ constat.prenom2 }}
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>{{ constat.dateAccident }}</td>
+                            <td>
+                                <i class="fas fa-map-marker-alt"></i> {{ constat.lieuAccident }}
+                            </td>
+                            <td>
+                                <span class="badge status-badge 
+                                    {% if constat.status.value == 'en cours' %}bg-warning text-dark
+                                    {% elseif constat.status.value == 'accepte' %}bg-success
+                                    {% elseif constat.status.value == 'refuse' %}bg-danger
+                                    {% endif %}">
+                                    {{ constat.status.value|upper }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ constat.constatImages|length }}</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{{ path('app_constat_show', {'id': constat.id}) }}" class="btn btn-sm btn-info" title="Voir les détails">
+                                        <i class="fas fa-eye"></i> Voir
+                                    </a>
+                                    <a href="{{ path('app_constat_edit', {'id': constat.id}) }}" class="btn btn-sm btn-warning" title="Modifier">
+                                        <i class="fas fa-edit"></i> Modifier
+                                    </a>
+                                    <form method="post" action="{{ path('app_constat_delete', {'id': constat.id}) }}" style="display:inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce rapport ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ constat.id) }}">
+                                        <button class="btn btn-sm btn-danger" type="submit" title="Supprimer">
+                                            <i class="fas fa-trash"></i> Supprimer
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

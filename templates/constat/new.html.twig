@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create New Constat{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <h1 class="mb-4">Create New Accident Report (Constat)</h1>
+            {{ include('constat/_form.html.twig', {'button_label': 'Create Constat'}) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

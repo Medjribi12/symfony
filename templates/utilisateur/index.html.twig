@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Users{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="mb-0">Users</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ path('app_utilisateur_new') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create New User
+            </a>
+        </div>
+    </div>
+
+    {% if utilisateurs is empty %}
+        <div class="alert alert-info" role="alert">
+            No users found. <a href="{{ path('app_utilisateur_new') }}">Create one</a>.
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>CIN</th>
+                        <th>Region</th>
+                        <th>Type</th>
+                        <th>Roles</th>
+                        <th>Reports</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for utilisateur in utilisateurs %}
+                        <tr>
+                            <td>#{{ utilisateur.id }}</td>
+                            <td>{{ utilisateur.prenom }}</td>
+                            <td>{{ utilisateur.nom }}</td>
+                            <td>{{ utilisateur.email }}</td>
+                            <td>
+                                {% if utilisateur.cin %}
+                                    <span class="badge bg-success">{{ utilisateur.cin }}</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge bg-primary">{{ utilisateur.region }}</span></td>
+                            <td>
+                                {% if utilisateur.isConstatDriver %}
+                                    <span class="badge bg-danger" title="Added from accident report"><i class="fas fa-exclamation-circle"></i> Report Driver</span>
+                                {% else %}
+                                    <span class="badge bg-success" title="Application user"><i class="fas fa-star"></i> App User</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% for role in utilisateur.role %}
+                                    <span class="badge bg-info">{{ role.eRole.value }}</span>
+                                {% endfor %}
+                            </td>
+                            <td><span class="badge bg-secondary">{{ utilisateur.constats|length }}</span></td>
+                            <td>
+                                <a href="{{ path('app_utilisateur_show', {'id': utilisateur.id}) }}" class="btn btn-sm btn-info" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ path('app_utilisateur_edit', {'id': utilisateur.id}) }}" class="btn btn-sm btn-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="post" action="{{ path('app_utilisateur_delete', {'id': utilisateur.id}) }}" style="display:inline;" onsubmit="return confirm('Are you sure?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ utilisateur.id) }}">
+                                    <button class="btn btn-sm btn-danger" type="submit" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

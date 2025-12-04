@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Notification{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="mb-4">Edit Notification</h1>
+            {{ include('notification/_form.html.twig', {'button_label': 'Update'}) }}
+            
+            <hr class="my-5">
+            
+            <div class="alert alert-danger" role="alert">
+                <h5>Danger Zone</h5>
+                {{ include('notification/_delete_form.html.twig') }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

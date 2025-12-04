@@ -1,0 +1,225 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}User Details{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <h1 class="mb-4"><i class="fas fa-user-circle"></i> User Profile #{{ utilisateur.id }}</h1>
+            
+            <!-- Basic Information -->
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> Basic Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong>First Name:</strong>
+                            <p>{{ utilisateur.prenom }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Last Name:</strong>
+                            <p>{{ utilisateur.nom }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong>Email:</strong>
+                            <p><code>{{ utilisateur.email }}</code></p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Date of Birth:</strong>
+                            <p>
+                                {% if utilisateur.dateNaissance %}
+                                    {{ utilisateur.dateNaissance|date('d/m/Y') }}
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personal Identification -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-id-card"></i> Personal Identification</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong>National ID (CIN):</strong>
+                            <p>
+                                {% if utilisateur.cin %}
+                                    <span class="badge bg-success">{{ utilisateur.cin }}</span>
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Region:</strong>
+                            <p><span class="badge bg-primary">{{ utilisateur.region ?? 'N/A' }}</span></p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <strong>Address:</strong>
+                            <p>{{ utilisateur.adresse ?? 'Not specified' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Driver License Information -->
+            <div class="card mb-3">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-car"></i> Driver License Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong>License Number:</strong>
+                            <p>
+                                {% if utilisateur.permisConduiteNumber %}
+                                    <code class="bg-light p-2">{{ utilisateur.permisConduiteNumber }}</code>
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Delivery Date:</strong>
+                            <p>
+                                {% if utilisateur.permisDeliveryDate %}
+                                    {{ utilisateur.permisDeliveryDate|date('d/m/Y') }}
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong>User Type:</strong>
+                            <p>
+                                {% if utilisateur.isConstatDriver %}
+                                    <span class="badge bg-danger"><i class="fas fa-exclamation-circle"></i> Report Driver</span>
+                                {% else %}
+                                    <span class="badge bg-primary"><i class="fas fa-star"></i> Application User</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Media -->
+            {% if utilisateur.image %}
+                <div class="card mb-3">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-image"></i> Profile Image</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="{{ utilisateur.image }}" alt="User image" class="img-thumbnail" style="max-width: 250px;">
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Roles -->
+            {% if utilisateur.role|length > 0 %}
+                <div class="card mb-3">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-lock"></i> Assigned Roles</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for role in utilisateur.role %}
+                            <span class="badge bg-info me-2">{{ role.eRole.value }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Assigned Reports -->
+            {% if utilisateur.constats|length > 0 %}
+                <div class="card mb-3">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-file-alt"></i> Assigned Reports ({{ utilisateur.constats|length }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Report ID</th>
+                                        <th>Driver</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for constat in utilisateur.constats %}
+                                        <tr>
+                                            <td>#{{ constat.id }}</td>
+                                            <td>{{ constat.nom }} {{ constat.prenom }}</td>
+                                            <td>
+                                                <small>{{ constat.dateAccident|date('d/m/Y') }}</small>
+                                            </td>
+                                            <td>
+                                                <a href="{{ path('app_constat_show', {'id': constat.id}) }}" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i> View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="card-footer mt-3">
+                <a href="{{ path('app_utilisateur_edit', {'id': utilisateur.id}) }}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{{ path('app_utilisateur_index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group">
+                            {% for constat in utilisateur.constats %}
+                                <li class="list-group-item">
+                                    <a href="{{ path('app_constat_show', {'id': constat.id}) }}">
+                                        Constat #{{ constat.id }} - {{ constat.nom }} {{ constat.prenom }}
+                                    </a>
+                                    <span class="badge bg-secondary float-end">{{ constat.dateAccident }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="card-footer mt-3">
+                <a href="{{ path('app_utilisateur_edit', {'id': utilisateur.id}) }}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{{ path('app_utilisateur_index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

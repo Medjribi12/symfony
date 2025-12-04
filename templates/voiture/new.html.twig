@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Register New Vehicle{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <h1 class="mb-4">Register New Vehicle</h1>
+            {{ include('voiture/_form.html.twig', {'button_label': 'Register Vehicle'}) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

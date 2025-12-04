@@ -1,0 +1,99 @@
+{{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': true}}) }}
+    <div class="card">
+        <div class="card-body">
+            <!-- Basic Information -->
+            <div class="mb-4">
+                <h5 class="mb-3"><i class="fas fa-car"></i> Basic Information</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.marque, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.modele, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.couleur, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.immatriculation, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.numeroMoteur, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.numeroChassis, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insurance Information -->
+            <div class="mb-4">
+                <h5 class="mb-3"><i class="fas fa-shield-alt"></i> Insurance Information</h5>
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        {{ form_row(form.vehicleAssurerName, {'attr': {'class': 'form-control', 'placeholder': 'Insurance company name'}}) }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.policyNumber, {'attr': {'class': 'form-control', 'placeholder': 'Policy number'}}) }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.insuranceAgency, {'attr': {'class': 'form-control', 'placeholder': 'Agency name'}}) }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.attestationValidDate, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Information -->
+            <div class="mb-4">
+                <h5 class="mb-3"><i class="fas fa-cogs"></i> Technical Information</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.vehicleType, {'attr': {'class': 'form-control', 'placeholder': 'e.g., Car, SUV, Truck'}}) }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.numberOfSeats, {'attr': {'class': 'form-control', 'placeholder': '5', 'type': 'number'}}) }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.totalMass, {'attr': {'class': 'form-control', 'placeholder': 'kg'}}) }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.maxMass, {'attr': {'class': 'form-control', 'placeholder': 'kg'}}) }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.enginePower, {'attr': {'class': 'form-control', 'placeholder': 'CV/Power'}}) }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.registrationDate, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form_row(form.technicalCheckDate, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button class="btn btn-primary" type="submit">
+                <i class="fas fa-save"></i> {{ button_label|default('Save') }}
+            </button>
+            <a href="{{ path('app_voiture_index') }}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </div>
+{{ form_end(form) }}

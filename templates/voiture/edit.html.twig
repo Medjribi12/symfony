@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Vehicle{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <h1 class="mb-4">Edit Vehicle #{{ voiture.id }}</h1>
+            {{ include('voiture/_form.html.twig', {'button_label': 'Update Vehicle'}) }}
+            
+            <hr class="my-5">
+            
+            <div class="alert alert-danger" role="alert">
+                <h5>Danger Zone</h5>
+                {{ include('voiture/_delete_form.html.twig') }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

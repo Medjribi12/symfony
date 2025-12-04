@@ -1,0 +1,86 @@
+{{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': true}}) }}
+    <div class="card">
+        <div class="card-body">
+            <!-- Basic Information -->
+            <div class="mb-4">
+                <h5 class="mb-3"><i class="fas fa-user-circle"></i> Informations de Base</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form_row(form.email, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.password, {'attr': {'class': 'form-control', 'placeholder': 'Leave empty to keep current password'}}) }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form_row(form.nom, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.prenom, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personal Information -->
+            <div class="mb-4">
+                <h5 class="mb-3"><i class="fas fa-id-card"></i> Informations Personnelles</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form_row(form.dateNaissance, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.cin, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form_row(form.region, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.adresse, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Driver License Information -->
+            <div class="mb-4">
+                <h5 class="mb-3"><i class="fas fa-car"></i> Informations de Permis de Conduire</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form_row(form.permisConduiteNumber, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.permisDeliveryDate, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Type & Profile -->
+            <div class="mb-4">
+                <h5 class="mb-3"><i class="fas fa-cog"></i> Profil Utilisateur</h5>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        {{ form_row(form.image, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form_row(form.isConstatDriver, {'attr': {'class': 'form-check-input'}}) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.Role, {'attr': {'class': 'form-select'}}) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button class="btn btn-primary" type="submit">
+                <i class="fas fa-save"></i> {{ button_label|default('Save') }}
+            </button>
+            <a href="{{ path('app_utilisateur_index') }}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </div>
+{{ form_end(form) }}

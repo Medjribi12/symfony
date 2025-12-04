@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Archive Details{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="mb-4">Archive #{{ archive_historique.id }}</h1>
+            
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Archive Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">ID:</dt>
+                        <dd class="col-sm-9">{{ archive_historique.id }}</dd>
+                        
+                        <dt class="col-sm-3">Archive Name:</dt>
+                        <dd class="col-sm-9">{{ archive_historique.archiveConstat }}</dd>
+                        
+                        <dt class="col-sm-3">Archived By:</dt>
+                        <dd class="col-sm-9">{{ archive_historique.userId.email }}</dd>
+                        
+                        <dt class="col-sm-3">Date Archived:</dt>
+                        <dd class="col-sm-9">{{ archive_historique.dateArchived ? archive_historique.dateArchived|date('Y-m-d H:i:s') : 'N/A' }}</dd>
+                        
+                        <dt class="col-sm-3">Reason:</dt>
+                        <dd class="col-sm-9">
+                            {% if archive_historique.reason %}
+                                <p class="card-text">{{ archive_historique.reason }}</p>
+                            {% else %}
+                                <span class="text-muted">No reason provided</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ path('app_archive_historique_edit', {'id': archive_historique.id}) }}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{{ path('app_archive_historique_index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

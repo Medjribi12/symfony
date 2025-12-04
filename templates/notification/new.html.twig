@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create New Notification{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="mb-4">Send New Notification</h1>
+            {{ include('notification/_form.html.twig', {'button_label': 'Send'}) }}
+        </div>
+    </div>
+</div>
+{% endblock %}
